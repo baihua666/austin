@@ -22,7 +22,8 @@ import java.io.Serializable;
         FeiShuRobotContentModel.class,
         DingDingRobotContentModel.class,
         DingDingWorkContentModel.class,
-        ImContentModel.class
+        ImContentModel.class,
+        TelegramBotContentModel.class
 })
 public class ContentModel implements Serializable {
 

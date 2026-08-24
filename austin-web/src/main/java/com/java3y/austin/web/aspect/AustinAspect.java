@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.Lists;
+import com.java3y.austin.support.domain.ChannelAccount;
 import com.java3y.austin.web.vo.RequestLogDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
@@ -32,6 +33,8 @@ import java.util.List;
 @Aspect
 @Component
 public class AustinAspect {
+
+    private static final String REDACTED = "[REDACTED]";
 
     /**
      * 同一个请求的KEY
@@ -86,6 +89,12 @@ public class AustinAspect {
         Arrays.stream(argObs).forEach(e -> {
             if (e instanceof MultipartFile || e instanceof HttpServletRequest
                     || e instanceof HttpServletResponse || e instanceof BindingResult) {
+                return;
+            }
+            if (e instanceof ChannelAccount) {
+                JSONObject sanitized = JSON.parseObject(JSON.toJSONString(e));
+                sanitized.put("accountConfig", REDACTED);
+                args.add(sanitized);
                 return;
             }
             args.add(e);
