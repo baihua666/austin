@@ -71,6 +71,10 @@ public enum ChannelType implements PowerfulEnum {
      * alipayMiniProgram(支付宝小程序)
      */
     ALIPAY_MINI_PROGRAM(120, "alipayMiniProgram(支付宝小程序)", AlipayMiniProgramContentModel.class, "alipay_mini_program", null, null),
+    /**
+     * telegramBot(Telegram 机器人)
+     */
+    TELEGRAM_BOT(130, "telegramBot(Telegram机器人)", TelegramBotContentModel.class, "telegram_bot", null, null),
     ;
 
     /**

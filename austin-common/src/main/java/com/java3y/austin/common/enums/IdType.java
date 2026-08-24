@@ -50,6 +50,10 @@ public enum IdType implements PowerfulEnum {
      * 飞书userId
      */
     FEI_SHU_USER_ID(90, "fei_shu_user_id"),
+    /**
+     * Telegram chatId
+     */
+    TELEGRAM_CHAT_ID(110, "telegram_chat_id"),
     ;
 
     private final Integer code;
