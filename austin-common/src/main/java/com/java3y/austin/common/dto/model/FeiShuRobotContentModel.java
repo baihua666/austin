@@ -43,4 +43,10 @@ public class FeiShuRobotContentModel extends ContentModel {
      */
     private String postContent;
 
+    /**
+     * 飞书 interactive 卡片 JSON。
+     * <p>只保存 webhook 请求体中的 card 对象,不包含 msg_type。
+     */
+    private String cardJson;
+
 }

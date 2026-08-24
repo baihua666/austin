@@ -4,6 +4,7 @@ import cn.hutool.http.ContentType;
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.google.common.base.Throwables;
 import com.java3y.austin.common.domain.RecallTaskInfo;
 import com.java3y.austin.common.domain.TaskInfo;
@@ -19,7 +20,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 /**
@@ -43,6 +48,7 @@ public class FeiShuRobotHandler extends BaseHandler{
         try {
             FeiShuRobotAccount account = accountUtils.getAccountById(taskInfo.getSendAccount(), FeiShuRobotAccount.class);
             FeiShuRobotParam feiShuRobotParam = assembleParam(taskInfo);
+            applySignature(feiShuRobotParam, account.getSecret(), System.currentTimeMillis() / 1000);
             String result = HttpRequest.post(account.getWebhook())
                     .header(Header.CONTENT_TYPE.getValue(), ContentType.JSON.getValue())
                     .body(JSON.toJSONString(feiShuRobotParam))
@@ -60,10 +66,7 @@ public class FeiShuRobotHandler extends BaseHandler{
     }
 
     /**
-     * 飞书自定义机器人 暂只支持文本消息下发，其他的消息类型的组装参数过于复杂。
-     *
-     * @param taskInfo
-     * @return
+     * 组装飞书自定义机器人参数。
      */
     private FeiShuRobotParam assembleParam(TaskInfo taskInfo) {
         FeiShuRobotContentModel contentModel = (FeiShuRobotContentModel) taskInfo.getContentModel();
@@ -90,9 +93,32 @@ public class FeiShuRobotHandler extends BaseHandler{
             param.setContent(FeiShuRobotParam.ContentDTO.builder().imageKey(contentModel.getMediaId()).build());
         }
         if (SendMessageType.ACTION_CARD.getCode().equals(contentModel.getSendType())) {
-            //
+            if (contentModel.getCardJson() == null || contentModel.getCardJson().trim().isEmpty()) {
+                throw new IllegalArgumentException("飞书卡片消息 cardJson 不能为空");
+            }
+            JSONObject card = JSON.parseObject(contentModel.getCardJson());
+            param.setCard(card);
         }
         return param;
+    }
+
+    static void applySignature(FeiShuRobotParam param, String secret, long timestamp) {
+        if (secret == null || secret.trim().isEmpty()) {
+            return;
+        }
+        param.setTimestamp(timestamp);
+        param.setSign(sign(timestamp, secret));
+    }
+
+    static String sign(long timestamp, String secret) {
+        try {
+            String stringToSign = timestamp + "\n" + secret;
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(stringToSign.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return Base64.getEncoder().encodeToString(mac.doFinal(new byte[]{}));
+        } catch (Exception exception) {
+            throw new IllegalStateException("FeiShu robot signature failed", exception);
+        }
     }
 
 
@@ -105,4 +131,3 @@ public class FeiShuRobotHandler extends BaseHandler{
     public void recall(RecallTaskInfo recallTaskInfo) {
     }
 }
-

@@ -21,4 +21,9 @@ public class FeiShuRobotAccount {
      */
     private String webhook;
 
+    /**
+     * 自定义群机器人签名密钥（未开启签名校验时可为空）
+     */
+    private String secret;
+
 }

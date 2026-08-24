@@ -1,6 +1,7 @@
 package com.java3y.austin.handler.domain.feishu;
 
 import com.alibaba.fastjson2.annotation.JSONField;
+import com.alibaba.fastjson2.JSONObject;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +21,15 @@ import java.util.List;
 public class FeiShuRobotParam {
 
     /**
+     * Unix 秒时间戳（机器人开启签名校验时必填）
+     */
+    private Long timestamp;
+    /**
+     * 请求签名（机器人开启签名校验时必填）
+     */
+    private String sign;
+
+    /**
      * msgType
      */
     @JSONField(name = "msg_type")
@@ -33,7 +43,7 @@ public class FeiShuRobotParam {
      * card
      */
     @JSONField(name = "card")
-    private CardDTO card;
+    private JSONObject card;
 
     /**
      * ContentDTO
