@@ -74,7 +74,7 @@ public enum ChannelType implements PowerfulEnum {
     /**
      * telegramBot(Telegram 机器人)
      */
-    TELEGRAM_BOT(130, "telegramBot(Telegram机器人)", TelegramBotContentModel.class, "telegram_bot", null, null),
+    TELEGRAM_BOT(125, "telegramBot(Telegram机器人)", TelegramBotContentModel.class, "telegram_bot", null, null),
     ;
 
     /**

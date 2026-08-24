@@ -96,7 +96,7 @@ class TelegramBotHandlerTest {
 
     @Test
     void channelRegistrationUsesDedicatedContentModel() {
-        assertEquals(130, ChannelType.TELEGRAM_BOT.getCode());
+        assertEquals(125, ChannelType.TELEGRAM_BOT.getCode());
         assertEquals("telegram_bot", ChannelType.TELEGRAM_BOT.getCodeEn());
         assertEquals(TelegramBotContentModel.class,
                 ChannelType.getChanelModelClassByCode(ChannelType.TELEGRAM_BOT.getCode()));
